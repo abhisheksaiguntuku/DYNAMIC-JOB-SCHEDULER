@@ -135,7 +135,17 @@ export default function App() {
     if (e?.response?.status === 401) {
       return 'Unauthorized (HTTP 401): Enter a valid Demo Access Token in the top header before running state-changing actions.';
     }
-    return e?.response?.data?.detail || fallback;
+    const detail = e?.response?.data?.detail;
+    if (typeof detail === 'string' && detail.trim()) {
+      return detail;
+    }
+    if (Array.isArray(detail) && detail.length > 0) {
+      return detail.map((d: any) => d.msg || JSON.stringify(d)).join('; ');
+    }
+    if (e?.message) {
+      return `${fallback} (${e.message})`;
+    }
+    return fallback;
   };
 
   // Lifecycle Filters & Search
