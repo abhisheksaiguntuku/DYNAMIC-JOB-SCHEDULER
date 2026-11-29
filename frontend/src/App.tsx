@@ -117,7 +117,6 @@ export default function App() {
   const [initialLoading, setInitialLoading] = useState(true);
   const [showAddJob, setShowAddJob] = useState(false);
   const [showUploadGuide, setShowUploadGuide] = useState(false);
-  const [showOperatorTerminal, setShowOperatorTerminal] = useState(false);
   const [zoomHorizon, setZoomHorizon] = useState<number | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -911,13 +910,7 @@ export default function App() {
             >
               <Upload size={14} /> {fileUploading ? 'Uploading...' : 'Upload Excel / Guide'}
             </button>
-            <button 
-              onClick={() => setShowOperatorTerminal(true)}
-              title="Touchscreen view for factory floor operators to mark operations complete or report jams"
-              style={{ display: 'flex', alignItems: 'center', gap: '5px', backgroundColor: '#7c3aed', border: 'none', color: '#fff', padding: '7px 12px', borderRadius: '6px', cursor: 'pointer', fontWeight: 600, fontSize: '12px', whiteSpace: 'nowrap', boxShadow: '0 2px 4px rgba(124,58,237,0.3)' }}
-            >
-              <Cpu size={14} /> Shop Floor Touchscreen
-            </button>
+
             <button 
               onClick={() => setShowAddJob(true)}
               style={{ display: 'flex', alignItems: 'center', gap: '5px', backgroundColor: '#059669', border: 'none', color: '#fff', padding: '7px 13px', borderRadius: '6px', cursor: 'pointer', fontWeight: 700, fontSize: '12px', whiteSpace: 'nowrap' }}
@@ -1771,109 +1764,7 @@ export default function App() {
         </div>
       )}
 
-                  {/* OPERATOR TOUCHSCREEN TERMINAL MODAL (Kofjač et al. 2010 - Module 7) */}
-      {showOperatorTerminal && (
-        <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.85)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 70, padding: '16px' }}>
-          <div style={{ backgroundColor: '#0f172a', padding: '24px', borderRadius: '14px', width: '920px', maxWidth: '100%', border: '2px solid #8b5cf6', maxHeight: '92vh', overflowY: 'auto', boxShadow: '0 20px 40px rgba(0,0,0,0.6)' }}>
-            
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', borderBottom: '1px solid #334155', paddingBottom: '14px' }}>
-              <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ backgroundColor: '#8b5cf6', color: '#fff', fontSize: '11px', fontWeight: 800, padding: '3px 8px', borderRadius: '4px' }}>TIER 2</span>
-                  <h3 style={{ margin: 0, fontSize: '20px', fontWeight: 'bold', color: '#f8fafc' }}>
-                    Shop Floor Operator Touchscreen Terminal
-                  </h3>
-                </div>
-                <span style={{ fontSize: '12px', color: '#94a3b8' }}>
-                  Industrial station interface: operators tap to record real-time operation completion or log station disruptions
-                </span>
-              </div>
-              <button 
-                onClick={() => setShowOperatorTerminal(false)}
-                style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', padding: '6px' }}
-              >
-                <X size={22} />
-              </button>
-            </div>
-
-            {/* Grid of 10 Machines */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '14px', marginBottom: '16px' }}>
-              {machines.map((m) => {
-                const isBusy = m.status === 'BUSY';
-                const isDown = m.status === 'DOWN' || m.status === 'MAINTENANCE';
-                return (
-                  <div 
-                    key={m.machine_id}
-                    style={{
-                      backgroundColor: '#1e293b',
-                      border: isDown ? '2px solid #f43f5e' : (isBusy ? '2px solid #eab308' : '1px solid #334155'),
-                      borderRadius: '10px',
-                      padding: '16px',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      justifyContent: 'space-between'
-                    }}
-                  >
-                    <div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                        <span style={{ fontSize: '16px', fontWeight: 800, color: '#38bdf8' }}>{m.machine_id}</span>
-                        <span style={{
-                          fontSize: '11px',
-                          fontWeight: 700,
-                          padding: '3px 7px',
-                          borderRadius: '4px',
-                          backgroundColor: isDown ? '#f43f5e25' : (isBusy ? '#eab30825' : '#10b98125'),
-                          color: isDown ? '#f43f5e' : (isBusy ? '#eab308' : '#10b981')
-                        }}>
-                          {m.status}
-                        </span>
-                      </div>
-                      <div style={{ fontSize: '13px', fontWeight: 600, color: '#f1f5f9', marginBottom: '4px' }}>{m.name}</div>
-                      <div style={{ fontSize: '11px', color: '#94a3b8', marginBottom: '12px' }}>
-                        {isBusy ? `Active Job: ${m.current_job_id || 'Processing'}` : (isDown ? 'STATION HALTED (Downtime)' : 'Station Idle & Available')}
-                      </div>
-                    </div>
-
-                    <div style={{ display: 'flex', gap: '8px', marginTop: '10px' }}>
-                      <button
-                        onClick={() => toggleMachineDowntime(m)}
-                        style={{
-                          flex: 1,
-                          padding: '8px 10px',
-                          borderRadius: '6px',
-                          fontSize: '11px',
-                          fontWeight: 700,
-                          cursor: 'pointer',
-                          backgroundColor: isDown ? '#059669' : '#dc2626',
-                          color: '#fff',
-                          border: 'none',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          gap: '4px'
-                        }}
-                      >
-                        {isDown ? 'Recover Station' : 'Log Jam / Breakdown'}
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            <div style={{ textAlign: 'center', borderTop: '1px solid #334155', paddingTop: '12px' }}>
-              <button
-                onClick={() => setShowOperatorTerminal(false)}
-                style={{ backgroundColor: '#334155', color: '#f8fafc', border: 'none', padding: '8px 24px', borderRadius: '6px', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}
-              >
-                Close Touchscreen Terminal
-              </button>
-            </div>
-
-          </div>
-        </div>
-      )}
-
+                  
       {/* EXCEL UPLOAD FORMAT GUIDE & TEMPLATE MODAL */}
       {showUploadGuide && (
         <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 65, padding: '16px' }}>
