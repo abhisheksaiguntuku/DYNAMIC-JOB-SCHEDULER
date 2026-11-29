@@ -805,10 +805,11 @@ export default function App() {
             </span>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', backgroundColor: '#1e293b', padding: '6px 14px', borderRadius: '8px', border: '1px solid #334155' }}>
-            <div>
-              <span style={{ fontSize: '10px', color: '#94a3b8', textTransform: 'uppercase', display: 'block' }}>Sim Clock</span>
-              <div style={{ fontSize: '16px', fontWeight: 'bold', color: '#38bdf8' }}>{currentSim} hrs</div>
+          {/* Group 1: Sim Clock & Granular Step Buttons */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: '#1e293b', padding: '6px 12px', borderRadius: '8px', border: '1px solid #334155', flexWrap: 'wrap' }}>
+            <div style={{ marginRight: '4px' }}>
+              <span style={{ fontSize: '10px', color: '#94a3b8', textTransform: 'uppercase', display: 'block', lineHeight: 1 }}>Sim Clock</span>
+              <div style={{ fontSize: '15px', fontWeight: 'bold', color: '#38bdf8' }}>{currentSim} hrs</div>
             </div>
             {[1, 2, 3, 5, 15, 30, 60].map(hrs => (
               <button 
@@ -819,23 +820,24 @@ export default function App() {
                 style={{ 
                   display: 'flex', 
                   alignItems: 'center', 
-                  gap: '4px', 
+                  gap: '3px', 
                   backgroundColor: loading ? '#1e3a8a' : (hrs <= 3 ? '#3b82f6' : hrs === 5 ? '#2563eb' : hrs === 15 ? '#1d4ed8' : hrs === 30 ? '#0284c7' : '#0369a1'), 
                   border: 'none', 
                   color: '#fff', 
-                  padding: '7px 10px', 
-                  borderRadius: '6px', 
+                  padding: '6px 8px', 
+                  borderRadius: '5px', 
                   cursor: loading ? 'wait' : 'pointer', 
                   fontWeight: 600, 
-                  fontSize: '12px' 
+                  fontSize: '11px',
+                  whiteSpace: 'nowrap'
                 }}
               >
-                <FastForward size={13} /> +{hrs}h
+                <FastForward size={12} /> +{hrs}h
               </button>
             ))}
 
             {/* Auto Play Simulation */}
-            <div style={{ display: 'flex', alignItems: 'center', backgroundColor: '#0f172a', borderRadius: '6px', border: '1px solid #334155', padding: '2px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', backgroundColor: '#0f172a', borderRadius: '5px', border: '1px solid #334155', padding: '2px', marginLeft: '4px' }}>
               <button
                 onClick={() => setIsAutoPlaying(prev => !prev)}
                 style={{
@@ -845,11 +847,12 @@ export default function App() {
                   backgroundColor: isAutoPlaying ? '#ef4444' : '#10b981',
                   color: '#fff',
                   border: 'none',
-                  padding: '5px 10px',
+                  padding: '5px 8px',
                   borderRadius: '4px',
                   cursor: 'pointer',
                   fontWeight: 700,
-                  fontSize: '11px'
+                  fontSize: '11px',
+                  whiteSpace: 'nowrap'
                 }}
               >
                 {isAutoPlaying ? <Pause size={12} /> : <Play size={12} />}
@@ -878,16 +881,19 @@ export default function App() {
                 </div>
               )}
             </div>
+          </div>
 
+          {/* Group 2: Action Buttons (Export, Upload, Add, Reset, Clear) */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
             <button 
               onClick={exportScheduleCSV}
               title="Export current Gantt schedule and job dispatches as CSV"
-              style={{ display: 'flex', alignItems: 'center', gap: '5px', backgroundColor: '#0f172a', border: '1px solid #38bdf8', color: '#38bdf8', padding: '7px 12px', borderRadius: '6px', cursor: 'pointer', fontWeight: 600, fontSize: '12px' }}
+              style={{ display: 'flex', alignItems: 'center', gap: '5px', backgroundColor: '#0f172a', border: '1px solid #38bdf8', color: '#38bdf8', padding: '7px 11px', borderRadius: '6px', cursor: 'pointer', fontWeight: 600, fontSize: '12px', whiteSpace: 'nowrap' }}
             >
               <Download size={13} /> Export CSV
             </button>
             <label 
-              style={{ display: 'flex', alignItems: 'center', gap: '5px', backgroundColor: '#0284c7', border: 'none', color: '#fff', padding: '7px 12px', borderRadius: '6px', cursor: fileUploading ? 'not-allowed' : 'pointer', fontWeight: 600, fontSize: '12px' }}
+              style={{ display: 'flex', alignItems: 'center', gap: '5px', backgroundColor: '#0284c7', border: 'none', color: '#fff', padding: '7px 12px', borderRadius: '6px', cursor: fileUploading ? 'not-allowed' : 'pointer', fontWeight: 600, fontSize: '12px', whiteSpace: 'nowrap' }}
               title="Batch upload jobs from Excel (.xlsx) or CSV file"
             >
               <Upload size={14} /> {fileUploading ? 'Uploading...' : 'Upload Excel/CSV'}
@@ -895,21 +901,21 @@ export default function App() {
             </label>
             <button 
               onClick={() => setShowAddJob(true)}
-              style={{ display: 'flex', alignItems: 'center', gap: '5px', backgroundColor: '#059669', border: 'none', color: '#fff', padding: '7px 14px', borderRadius: '6px', cursor: 'pointer', fontWeight: 700, fontSize: '12px' }}
+              style={{ display: 'flex', alignItems: 'center', gap: '5px', backgroundColor: '#059669', border: 'none', color: '#fff', padding: '7px 13px', borderRadius: '6px', cursor: 'pointer', fontWeight: 700, fontSize: '12px', whiteSpace: 'nowrap' }}
             >
               <PlusCircle size={15} /> Add Dynamic Job
             </button>
             <button 
               onClick={resetToDemo}
               title="Reset dynamic additions back to clean demo workload (preserves benchmark instances)"
-              style={{ display: 'flex', alignItems: 'center', gap: '5px', backgroundColor: '#334155', border: 'none', color: '#cbd5e1', padding: '7px 10px', borderRadius: '6px', cursor: 'pointer', fontSize: '12px' }}
+              style={{ display: 'flex', alignItems: 'center', gap: '5px', backgroundColor: '#334155', border: 'none', color: '#cbd5e1', padding: '7px 10px', borderRadius: '6px', cursor: 'pointer', fontSize: '12px', whiteSpace: 'nowrap' }}
             >
               <RefreshCw size={13} /> Reset Demo
             </button>
             <button
               onClick={clearAllJobs}
               title="Clear all jobs and schedules to inspect an empty shop floor state"
-              style={{ display: 'flex', alignItems: 'center', gap: '5px', backgroundColor: '#451a03', border: '1px solid #78350f', color: '#fed7aa', padding: '7px 10px', borderRadius: '6px', cursor: 'pointer', fontSize: '12px' }}
+              style={{ display: 'flex', alignItems: 'center', gap: '5px', backgroundColor: '#451a03', border: '1px solid #78350f', color: '#fed7aa', padding: '7px 10px', borderRadius: '6px', cursor: 'pointer', fontSize: '12px', whiteSpace: 'nowrap' }}
             >
               <Trash2 size={13} /> Clear All
             </button>

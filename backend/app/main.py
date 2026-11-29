@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pathlib import Path
 from typing import List, Dict, Any, Optional, Tuple
 
-from app.schemas.models import Job, Machine, ScheduleResult, MachineStatus, JobStatus
+from app.schemas.models import Job, Machine, ScheduleResult, MachineStatus, JobStatus, OperationStatus, Operation
 from app.core.state_service import ProductionStateService, StaleScheduleError
 from app.ml.recommender import MLStrategyRecommender
 from app.simulation.engine import DiscreteEventSimulator
@@ -232,15 +232,11 @@ async def upload_jobs_file(file: UploadFile = File(...)):
     Parses an uploaded Excel (.xlsx) or CSV file and batch registers jobs.
     Supports columns: Job / Job_ID, Name / Product, M1..M10 durations, Due_Date / DueDate / DD, Arrival (optional).
     """
+    from app.core.table_loader import load_flexible_table
     content = await file.read()
     filename = file.filename.lower()
     try:
-        if filename.endswith(".csv"):
-            df = pd.read_csv(io.BytesIO(content))
-        elif filename.endswith((".xlsx", ".xls")):
-            df = pd.read_excel(io.BytesIO(content))
-        else:
-            raise HTTPException(status_code=400, detail="Unsupported file format. Please upload an .xlsx or .csv file.")
+        df = load_flexible_table(content, filename)
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"Failed to parse file: {str(e)}")
 
@@ -420,12 +416,31 @@ def compare_all_algorithms():
         machines = ProductionStateService.get_all_machines()
         current_time = simulator.sim_time
 
+        # If all or most jobs are already completed, running algorithms on past frozen history yields
+        # identical metrics. To provide a genuine fair benchmark of algorithm quality on this workload,
+        # benchmark against an unconstrained clean baseline of the registered workload:
+        uncompleted = [j for j in jobs if j.status != JobStatus.COMPLETED]
+        eval_jobs = jobs if (not uncompleted and jobs) else uncompleted
+        eval_jobs_clean = []
+        for j in eval_jobs:
+            jc = j.model_copy(deep=True)
+            if not uncompleted:
+                jc.status = JobStatus.PENDING
+                for op in jc.operations:
+                    op.status = OperationStatus.PENDING
+                    op.start_time = None
+                    op.end_time = None
+            eval_jobs_clean.append(jc)
+
+        eval_machines = [Machine(machine_id=m.machine_id, name=m.name, capability=m.capability) for m in machines] if not uncompleted else machines
+        bench_clock = 0.0 if not uncompleted else current_time
+
         results = {}
         for rule in ["FCFS", "SPT", "EDD", "CR", "AGING", "PALMER"]:
-            res = DispatchHeuristicScheduler.schedule(jobs, machines, current_time, rule=rule)
+            res = DispatchHeuristicScheduler.schedule(eval_jobs_clean, eval_machines, bench_clock, rule=rule)
             results[rule] = res.metrics.dict()
 
-        cpsat_res = CPSATSchedulingOptimizer.optimize(jobs, machines, current_time, time_limit_seconds=0.5)
+        cpsat_res = CPSATSchedulingOptimizer.optimize(eval_jobs_clean, eval_machines, bench_clock, time_limit_seconds=0.5)
         results["OR-TOOLS CP-SAT"] = cpsat_res.metrics.dict()
         _comparison_snapshot_cache["key"] = cache_key
         _comparison_snapshot_cache["result"] = results
