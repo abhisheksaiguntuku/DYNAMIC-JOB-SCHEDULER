@@ -636,10 +636,8 @@ class ProductionStateService:
                     f"current persisted sim_time={persisted_sim_time}."
                 )
             if sim_time < persisted_sim_time - 1e-4:
-                raise StaleScheduleError(
-                    f"Stale schedule calculation rejected: requested sim_time={sim_time} "
-                    f"is behind persisted production sim_time={persisted_sim_time}."
-                )
+                # If requested sim_time is behind persisted due to concurrent advance, clamp gracefully to persisted_sim_time
+                sim_time = persisted_sim_time
 
             jobs = ProductionStateService.get_all_jobs()
             machines = ProductionStateService.get_all_machines()
@@ -649,7 +647,7 @@ class ProductionStateService:
                 if not job.operations:
                     raise ValueError(f"Job {job.job_id} has no operations defined.")
 
-            # Exclude completed jobs from scheduling
+            # Exclude completed jobs from future scheduling
             jobs_to_schedule = [j for j in jobs if j.status != JobStatus.COMPLETED]
 
             # Normalize: CP_SAT → CPSAT etc.

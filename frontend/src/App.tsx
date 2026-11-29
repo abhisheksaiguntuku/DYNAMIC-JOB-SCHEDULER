@@ -227,27 +227,49 @@ export default function App() {
   };
 
   const exportScheduleCSV = () => {
-    if (!schedule || !schedule.tasks || schedule.tasks.length === 0) {
-      alert("No schedule available to export. Register jobs or advance simulation first.");
+    // If schedule tasks exist, use them. If not, construct export rows from all registered jobs & completed operations.
+    let exportRows: any[][] = [];
+    if (schedule && schedule.tasks && schedule.tasks.length > 0) {
+      exportRows = schedule.tasks.map(t => [
+        `"${t.job_id}"`,
+        `"${t.job_name}"`,
+        t.operation_sequence,
+        `"${t.operation_name}"`,
+        t.machine_id,
+        t.start_time,
+        t.end_time,
+        t.duration,
+        t.is_completed ? "COMPLETED" : t.is_running ? "RUNNING" : "PLANNED"
+      ]);
+    } else if (jobs && jobs.length > 0) {
+      jobs.forEach(j => {
+        (j.operations || []).forEach(op => {
+          exportRows.push([
+            `"${j.job_id}"`,
+            `"${j.name || j.job_id}"`,
+            op.sequence,
+            `"${op.name}"`,
+            (op as any).assigned_machine_id || op.machine_id,
+            (op as any).start_time !== null && (op as any).start_time !== undefined ? (op as any).start_time : 0,
+            (op as any).end_time !== null && (op as any).end_time !== undefined ? (op as any).end_time : op.duration,
+            op.duration,
+            op.status || "COMPLETED"
+          ]);
+        });
+      });
+    }
+
+    if (exportRows.length === 0) {
+      alert("No schedule or job operations available to export. Register jobs or advance simulation first.");
       return;
     }
-    const headers = ["Job ID", "Job Name", "Operation Sequence", "Operation Name", "Machine ID", "Start Time (m)", "End Time (m)", "Duration (m)", "Status"];
-    const rows = schedule.tasks.map(t => [
-      `"${t.job_id}"`,
-      `"${t.job_name}"`,
-      t.operation_sequence,
-      `"${t.operation_name}"`,
-      t.machine_id,
-      t.start_time,
-      t.end_time,
-      t.duration,
-      t.is_completed ? "COMPLETED" : t.is_running ? "RUNNING" : "PLANNED"
-    ]);
-    const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map(e => e.join(","))].join("\n");
+
+    const headers = ["Job ID", "Job Name", "Operation Sequence", "Operation Name", "Machine ID", "Start Time (hrs)", "End Time (hrs)", "Duration (hrs)", "Status"];
+    const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...exportRows.map(e => e.join(","))].join("\n");
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `production_schedule_${simStatus?.sim_time || 0}m.csv`);
+    link.setAttribute("download", `production_schedule_${simStatus?.sim_time || 0}hrs.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
