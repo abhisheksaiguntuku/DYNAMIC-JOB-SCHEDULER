@@ -655,6 +655,15 @@ class ProductionStateService:
 
             if algo == "CPSAT":
                 result = CPSATSchedulingOptimizer.optimize(jobs_to_schedule, machines, current_time=sim_time, time_limit_seconds=time_limit_seconds)
+            elif algo in ("GA", "GENETICALGORITHM"):
+                from app.optimization.genetic_algorithm import GeneticAlgorithmScheduler
+                result = GeneticAlgorithmScheduler.schedule(
+                    jobs_to_schedule,
+                    machines,
+                    current_time=sim_time,
+                    population_size=40,
+                    max_generations=30
+                )
             elif algo == "EPN":
                 from app.ml.inference.epn_scheduler import EPNJobShopScheduler
                 epn_scheduler = EPNJobShopScheduler()

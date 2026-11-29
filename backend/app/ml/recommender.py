@@ -102,7 +102,7 @@ class MLStrategyRecommender:
 
         X_train = []
         y_train = []
-        candidate_rules = ["CPSAT", "PALMER", "SPT", "EDD", "CR", "AGING", "FCFS"]
+        candidate_rules = ["CPSAT", "GA", "PALMER", "SPT", "EDD", "CR", "AGING", "FCFS"]
         min_sample = min(3, len(base_jobs))
         
         for scenario_idx in range(50):
@@ -149,6 +149,17 @@ class MLStrategyRecommender:
                     best_rule = "CPSAT"
             except Exception:
                 pass
+
+            # Fast evaluate GA metaheuristic
+            try:
+                from app.optimization.genetic_algorithm import GeneticAlgorithmScheduler
+                ga_res = GeneticAlgorithmScheduler.schedule(perturbed_jobs, machines, current_time=0.0, population_size=20, max_generations=12)
+                cost_ga = ga_res.metrics.makespan + (1.5 * ga_res.metrics.total_tardiness)
+                if cost_ga < best_cost:
+                    best_cost = cost_ga
+                    best_rule = "GA"
+            except Exception:
+                pass
                     
             X_train.append(features)
             y_train.append(best_rule)
@@ -184,7 +195,9 @@ class MLStrategyRecommender:
         confidence = float(np.max(probs))
 
         # Specialized explanation logic based on predicted algorithm
-        if pred in ("CPSAT", "PALMER"):
+        if pred == "GA":
+            reason = "Complex multi-job combinatorial space detected. Genetic Algorithm (GA) metaheuristic recommended for multi-objective makespan & tardiness minimization."
+        elif pred in ("CPSAT", "PALMER"):
             reason = f"Multi-stage flow-shop pipeline detected ({int(flow_shop_ratio*100)}% sequential alignment). Recommends '{pred}' for the fastest makespan and zero stage starvation."
         elif pred == "SPT":
             reason = "High queue congestion detected. Shortest Processing Time (SPT) maximizes shop floor throughput and clears short jobs earliest."

@@ -1474,6 +1474,7 @@ export default function App() {
                 style={{ flex: 1, backgroundColor: '#0f172a', border: '1px solid #475569', color: '#fff', padding: '7px 10px', borderRadius: '6px', fontSize: '12px' }}
               >
                 <option value="CPSAT">Google OR-Tools CP-SAT (Optimal/Exact)</option>
+                <option value="GA">Genetic Algorithm (GA - Evolutionary Metaheuristic)</option>
                 <option value="PALMER">Palmer's Heuristic Algorithm (Slope Index)</option>
                 <option value="EPN">PyTorch Pointer Network (Liu et al. IEEE TASE 2024)</option>
                 <option value="EDD">EDD (Earliest Due Date)</option>

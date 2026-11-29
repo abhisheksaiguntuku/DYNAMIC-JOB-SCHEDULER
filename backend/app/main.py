@@ -446,6 +446,10 @@ def compare_all_algorithms():
 
         cpsat_res = CPSATSchedulingOptimizer.optimize(eval_jobs_clean, eval_machines, bench_clock, time_limit_seconds=0.5)
         results["OR-TOOLS CP-SAT"] = cpsat_res.metrics.dict()
+
+        from app.optimization.genetic_algorithm import GeneticAlgorithmScheduler
+        ga_res = GeneticAlgorithmScheduler.schedule(eval_jobs_clean, eval_machines, bench_clock, population_size=35, max_generations=20)
+        results["GENETIC ALGORITHM (GA)"] = ga_res.metrics.dict()
         _comparison_snapshot_cache["key"] = cache_key
         _comparison_snapshot_cache["result"] = results
         return results
