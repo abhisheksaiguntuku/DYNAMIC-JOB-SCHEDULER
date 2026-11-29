@@ -229,6 +229,10 @@ def download_excel_template():
         headers={"Content-Disposition": "attachment; filename=job_import_template.xlsx"}
     )
 
+@app.get("/api/jobs/upload")
+def upload_jobs_file_get_info():
+    return {"status": "INFO", "message": "Use POST or PUT multipart/form-data to upload .xlsx, .xls, or .csv files."}
+
 @app.post("/api/jobs/upload")
 @app.put("/api/jobs/upload")
 async def upload_jobs_file(file: UploadFile = File(...)):
