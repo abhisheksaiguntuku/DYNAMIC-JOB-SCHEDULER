@@ -244,3 +244,4 @@ def generate_handbook(pdf_path: str):
 if __name__ == "__main__":
     out = os.path.abspath("OPERATOR_AND_USER_MINI_HANDBOOK.pdf")
     generate_handbook(out)
+

@@ -208,11 +208,15 @@ def update_job_endpoint(job_id: str, job: Job):
 def download_excel_template():
     """Generates and downloads a clean sample Excel template for batch job uploads."""
     sample_data = [
-        {"Job": "J1", "Name": "Coupler", "M1": 8, "M2": 4, "M3": 4, "M4": 24, "M5": 6, "Due_Date": 116},
-        {"Job": "J2", "Name": "Knuckle", "M1": 6, "M2": 2, "M3": 4, "M4": 24, "M5": 2, "Due_Date": 120},
-        {"Job": "J3", "Name": "Side Frame", "M1": 10, "M2": 6, "M3": 8, "M4": 22, "M5": 8, "Due_Date": 114},
-        {"Job": "J4", "Name": "Bogie Bolster", "M1": 12, "M2": 8, "M3": 6, "M4": 24, "M5": 6, "Due_Date": 116},
-        {"Job": "J5", "Name": "PRS Xing", "M1": 14, "M2": 4, "M3": 8, "M4": 28, "M5": 8, "Due_Date": 114},
+        {"Job": "J1", "M1": 8, "M2": 4, "M3": 4, "M4": 24, "M5": 6, "DD": 116},
+        {"Job": "J2", "M1": 5, "M2": 6, "M3": 7, "M4": "", "M5": "", "DD": 110},
+        {"Job": "J3", "M1": 6, "M2": 2, "M3": 4, "M4": 24, "M5": 2, "DD": 120},
+        {"Job": "J4", "M1": 8, "M2": 7, "M3": 8, "M4": "", "M5": "", "DD": 118},
+        {"Job": "J5", "M1": 10, "M2": 6, "M3": 8, "M4": 22, "M5": 8, "DD": 114},
+        {"Job": "J6", "M1": 7, "M2": 2, "M3": 10, "M4": "", "M5": "", "DD": 112},
+        {"Job": "J7", "M1": 12, "M2": 8, "M3": 6, "M4": 24, "M5": 6, "DD": 116},
+        {"Job": "J8", "M1": 3, "M2": 5, "M3": 9, "M4": "", "M5": "", "DD": 108},
+        {"Job": "J9", "M1": 14, "M2": 4, "M3": 8, "M4": 28, "M5": 8, "DD": 114},
     ]
     df = pd.DataFrame(sample_data)
     output = io.BytesIO()

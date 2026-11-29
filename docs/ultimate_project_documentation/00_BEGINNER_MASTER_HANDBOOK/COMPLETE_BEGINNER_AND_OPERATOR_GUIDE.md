@@ -162,3 +162,4 @@ At the very bottom of the page, there is a master comparison table called the **
 3. **Step 3:** Click **"Upload Excel/CSV"** to load your assignment test case, or click **"Add Dynamic Job"** to create a test part.
 4. **Step 4:** In the **AI Strategy Advisor**, choose **"Palmer's Heuristic Algorithm"** or **"Google OR-Tools CP-SAT"** and click **"Re-Solve"**.
 5. **Step 5:** Click **"+15 hrs"** or toggle **"Auto Play"** to watch the virtual machines light up and complete the work right before your eyes!
+

@@ -116,6 +116,7 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
   const [showAddJob, setShowAddJob] = useState(false);
+  const [showUploadGuide, setShowUploadGuide] = useState(false);
   const [zoomHorizon, setZoomHorizon] = useState<number | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -902,13 +903,13 @@ export default function App() {
             >
               <Download size={13} /> Export CSV
             </button>
-            <label 
-              style={{ display: 'flex', alignItems: 'center', gap: '5px', backgroundColor: '#0284c7', border: 'none', color: '#fff', padding: '7px 12px', borderRadius: '6px', cursor: fileUploading ? 'not-allowed' : 'pointer', fontWeight: 600, fontSize: '12px', whiteSpace: 'nowrap' }}
-              title="Batch upload jobs from Excel (.xlsx) or CSV file"
+            <button 
+              onClick={() => setShowUploadGuide(true)}
+              style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: '#0284c7', border: 'none', color: '#fff', padding: '7px 13px', borderRadius: '6px', cursor: 'pointer', fontWeight: 600, fontSize: '12px', whiteSpace: 'nowrap', boxShadow: '0 2px 4px rgba(2,132,199,0.3)' }}
+              title="View Excel spreadsheet format guide, download sample template, and upload jobs"
             >
-              <Upload size={14} /> {fileUploading ? 'Uploading...' : 'Upload Excel/CSV'}
-              <input type="file" accept=".xlsx,.xls,.csv" onChange={handleFileUpload} disabled={fileUploading} style={{ display: 'none' }} />
-            </label>
+              <Upload size={14} /> {fileUploading ? 'Uploading...' : 'Upload Excel / Guide'}
+            </button>
             <button 
               onClick={() => setShowAddJob(true)}
               style={{ display: 'flex', alignItems: 'center', gap: '5px', backgroundColor: '#059669', border: 'none', color: '#fff', padding: '7px 13px', borderRadius: '6px', cursor: 'pointer', fontWeight: 700, fontSize: '12px', whiteSpace: 'nowrap' }}
@@ -1755,6 +1756,130 @@ export default function App() {
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+
+            {/* EXCEL UPLOAD FORMAT GUIDE & TEMPLATE MODAL */}
+      {showUploadGuide && (
+        <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 65, padding: '16px' }}>
+          <div style={{ backgroundColor: '#1e293b', padding: '24px', borderRadius: '12px', width: '740px', maxWidth: '100%', border: '1px solid #38bdf8', maxHeight: '92vh', overflowY: 'auto', boxShadow: '0 10px 30px rgba(0,0,0,0.5)' }}>
+            
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid #334155', paddingBottom: '12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Upload size={22} style={{ color: '#38bdf8' }} />
+                <div>
+                  <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 'bold', color: '#f8fafc' }}>
+                    Excel & CSV Spreadsheet Upload Guide
+                  </h3>
+                  <span style={{ fontSize: '12px', color: '#94a3b8' }}>
+                    Follow this exact structure so the scheduler automatically parses all job sequences and due dates
+                  </span>
+                </div>
+              </div>
+              <button 
+                onClick={() => setShowUploadGuide(false)}
+                style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', padding: '4px' }}
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            {/* Visual Preview of Expected Excel Format */}
+            <div style={{ marginBottom: '16px', backgroundColor: '#0f172a', padding: '16px', borderRadius: '8px', border: '1px solid #334155' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                <span style={{ fontSize: '13px', fontWeight: 700, color: '#38bdf8' }}>
+                  Standard Format Preview (Excel .xlsx / .csv):
+                </span>
+                <span style={{ fontSize: '11px', color: '#94a3b8' }}>
+                  Optional title row on row 1 is fully supported
+                </span>
+              </div>
+
+              <div style={{ overflowX: 'auto' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px', textAlign: 'center' }}>
+                  <thead>
+                    <tr style={{ backgroundColor: '#1e3a5f', color: '#7dd3fc' }}>
+                      <th style={{ padding: '8px 12px', border: '1px solid #334155' }}>JOB</th>
+                      <th style={{ padding: '8px 12px', border: '1px solid #334155' }}>M1 (hrs)</th>
+                      <th style={{ padding: '8px 12px', border: '1px solid #334155' }}>M2 (hrs)</th>
+                      <th style={{ padding: '8px 12px', border: '1px solid #334155' }}>M3 (hrs)</th>
+                      <th style={{ padding: '8px 12px', border: '1px solid #334155' }}>M4 (hrs)</th>
+                      <th style={{ padding: '8px 12px', border: '1px solid #334155' }}>M5 (hrs)</th>
+                      <th style={{ padding: '8px 12px', border: '1px solid #334155', backgroundColor: '#3b2063', color: '#c084fc' }}>DD (Due Date)</th>
+                    </tr>
+                  </thead>
+                  <tbody style={{ color: '#e2e8f0' }}>
+                    <tr style={{ borderBottom: '1px solid #1e293b' }}>
+                      <td style={{ padding: '6px 10px', fontWeight: 700, color: '#38bdf8', border: '1px solid #334155' }}>J1</td>
+                      <td style={{ padding: '6px 10px', border: '1px solid #334155' }}>8</td>
+                      <td style={{ padding: '6px 10px', border: '1px solid #334155' }}>4</td>
+                      <td style={{ padding: '6px 10px', border: '1px solid #334155' }}>4</td>
+                      <td style={{ padding: '6px 10px', border: '1px solid #334155' }}>24</td>
+                      <td style={{ padding: '6px 10px', border: '1px solid #334155' }}>6</td>
+                      <td style={{ padding: '6px 10px', border: '1px solid #334155', color: '#c084fc', fontWeight: 600 }}>116</td>
+                    </tr>
+                    <tr style={{ backgroundColor: '#131e33', borderBottom: '1px solid #1e293b' }}>
+                      <td style={{ padding: '6px 10px', fontWeight: 700, color: '#38bdf8', border: '1px solid #334155' }}>J2</td>
+                      <td style={{ padding: '6px 10px', border: '1px solid #334155' }}>5</td>
+                      <td style={{ padding: '6px 10px', border: '1px solid #334155' }}>6</td>
+                      <td style={{ padding: '6px 10px', border: '1px solid #334155' }}>7</td>
+                      <td style={{ padding: '6px 10px', color: '#64748b', fontStyle: 'italic', border: '1px solid #334155' }}>(blank)</td>
+                      <td style={{ padding: '6px 10px', color: '#64748b', fontStyle: 'italic', border: '1px solid #334155' }}>(blank)</td>
+                      <td style={{ padding: '6px 10px', border: '1px solid #334155', color: '#c084fc', fontWeight: 600 }}>110</td>
+                    </tr>
+                    <tr style={{ borderBottom: '1px solid #1e293b' }}>
+                      <td style={{ padding: '6px 10px', fontWeight: 700, color: '#38bdf8', border: '1px solid #334155' }}>J3</td>
+                      <td style={{ padding: '6px 10px', border: '1px solid #334155' }}>6</td>
+                      <td style={{ padding: '6px 10px', border: '1px solid #334155' }}>2</td>
+                      <td style={{ padding: '6px 10px', border: '1px solid #334155' }}>4</td>
+                      <td style={{ padding: '6px 10px', border: '1px solid #334155' }}>24</td>
+                      <td style={{ padding: '6px 10px', border: '1px solid #334155' }}>2</td>
+                      <td style={{ padding: '6px 10px', border: '1px solid #334155', color: '#c084fc', fontWeight: 600 }}>120</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Quick Guidelines */}
+            <div style={{ backgroundColor: '#0f172a', padding: '14px', borderRadius: '8px', border: '1px solid #334155', marginBottom: '18px', fontSize: '12px', color: '#cbd5e1' }}>
+              <div style={{ fontWeight: 600, color: '#38bdf8', marginBottom: '6px' }}>Format Rules:</div>
+              <ul style={{ margin: 0, paddingLeft: '18px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                <li><strong>JOB:</strong> The job identification code (e.g. J1, J2, J3 or 1, 2, 3).</li>
+                <li><strong>M1 to M5 (or M1..M10):</strong> Duration in hours on each machine in order. If a job only uses 3 machines, leave M4 and M5 blank or enter <code>-</code>.</li>
+                <li><strong>DD:</strong> Due Date deadline in hours (e.g. 116 means deadline at simulation hour 116).</li>
+                <li>Supported file types: <strong>.xlsx</strong>, <strong>.xls</strong>, or <strong>.csv</strong>.</li>
+              </ul>
+            </div>
+
+            {/* Actions: Download Template & Direct Upload */}
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', justifyContent: 'space-between', alignItems: 'center', paddingTop: '12px', borderTop: '1px solid #334155' }}>
+              <a 
+                href={`${API_BASE}/jobs/template/download`}
+                download="job_scheduling_template.xlsx"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: '#334155', color: '#38bdf8', border: '1px solid #475569', padding: '9px 16px', borderRadius: '6px', fontSize: '13px', fontWeight: 600, textDecoration: 'none', cursor: 'pointer' }}
+              >
+                <Download size={15} /> Download Sample Excel Template (.xlsx)
+              </a>
+
+              <label 
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', backgroundColor: '#0284c7', color: '#fff', padding: '9px 18px', borderRadius: '6px', fontSize: '13px', fontWeight: 700, cursor: fileUploading ? 'not-allowed' : 'pointer', boxShadow: '0 4px 6px rgba(2,132,199,0.3)' }}
+              >
+                <Upload size={16} /> {fileUploading ? 'Uploading & Parsing...' : 'Select File & Upload Now'}
+                <input 
+                  type="file" 
+                  accept=".xlsx,.xls,.csv" 
+                  onChange={async (e) => {
+                    await handleFileUpload(e);
+                    setShowUploadGuide(false);
+                  }} 
+                  disabled={fileUploading} 
+                  style={{ display: 'none' }} 
+                />
+              </label>
+            </div>
+
+          </div>
         </div>
       )}
 
