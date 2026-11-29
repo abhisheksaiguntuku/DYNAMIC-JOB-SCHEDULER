@@ -655,14 +655,42 @@ class ProductionStateService:
 
             if algo == "CPSAT":
                 result = CPSATSchedulingOptimizer.optimize(jobs_to_schedule, machines, current_time=sim_time, time_limit_seconds=time_limit_seconds)
-            elif algo in ("GA", "GENETICALGORITHM"):
+            elif algo in ("GA", "GENETICALGORITHM", "GA_CONFIG_4", "GACONFIG4"):
                 from app.optimization.genetic_algorithm import GeneticAlgorithmScheduler
                 result = GeneticAlgorithmScheduler.schedule(
                     jobs_to_schedule,
                     machines,
                     current_time=sim_time,
+                    config_tier=4,
                     population_size=40,
-                    max_generations=30
+                    max_generations=25
+                )
+            elif algo in ("GA_CONFIG_1", "GACONFIG1"):
+                from app.optimization.genetic_algorithm import GeneticAlgorithmScheduler
+                result = GeneticAlgorithmScheduler.schedule(
+                    jobs_to_schedule,
+                    machines,
+                    current_time=sim_time,
+                    config_tier=1,
+                    max_generations=15
+                )
+            elif algo in ("GA_CONFIG_2", "GACONFIG2"):
+                from app.optimization.genetic_algorithm import GeneticAlgorithmScheduler
+                result = GeneticAlgorithmScheduler.schedule(
+                    jobs_to_schedule,
+                    machines,
+                    current_time=sim_time,
+                    config_tier=2,
+                    max_generations=18
+                )
+            elif algo in ("GA_CONFIG_3", "GACONFIG3"):
+                from app.optimization.genetic_algorithm import GeneticAlgorithmScheduler
+                result = GeneticAlgorithmScheduler.schedule(
+                    jobs_to_schedule,
+                    machines,
+                    current_time=sim_time,
+                    config_tier=3,
+                    max_generations=20
                 )
             elif algo == "EPN":
                 from app.ml.inference.epn_scheduler import EPNJobShopScheduler

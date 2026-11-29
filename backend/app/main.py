@@ -448,8 +448,18 @@ def compare_all_algorithms():
         results["OR-TOOLS CP-SAT"] = cpsat_res.metrics.dict()
 
         from app.optimization.genetic_algorithm import GeneticAlgorithmScheduler
-        ga_res = GeneticAlgorithmScheduler.schedule(eval_jobs_clean, eval_machines, bench_clock, population_size=35, max_generations=20)
-        results["GENETIC ALGORITHM (GA)"] = ga_res.metrics.dict()
+        # 4 GA Configurations from Kofjač et al. (2010)
+        ga_c1 = GeneticAlgorithmScheduler.schedule(eval_jobs_clean, eval_machines, bench_clock, config_tier=1, max_generations=15)
+        results["GA Config 1 (Baseline: Random+Roulette)"] = ga_c1.metrics.dict()
+
+        ga_c2 = GeneticAlgorithmScheduler.schedule(eval_jobs_clean, eval_machines, bench_clock, config_tier=2, max_generations=18)
+        results["GA Config 2 (Mirrored Pop + LOX)"] = ga_c2.metrics.dict()
+
+        ga_c3 = GeneticAlgorithmScheduler.schedule(eval_jobs_clean, eval_machines, bench_clock, config_tier=3, max_generations=20)
+        results["GA Config 3 (FRD Selection + Shift Mut)"] = ga_c3.metrics.dict()
+
+        ga_c4 = GeneticAlgorithmScheduler.schedule(eval_jobs_clean, eval_machines, bench_clock, config_tier=4, max_generations=25)
+        results["GA Config 4 (Adaptive Dynamic Pop - Optimal)"] = ga_c4.metrics.dict()
         _comparison_snapshot_cache["key"] = cache_key
         _comparison_snapshot_cache["result"] = results
         return results
