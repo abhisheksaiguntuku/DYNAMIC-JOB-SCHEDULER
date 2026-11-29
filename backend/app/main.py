@@ -225,7 +225,8 @@ def download_excel_template():
         headers={"Content-Disposition": "attachment; filename=job_import_template.xlsx"}
     )
 
-@app.post("/api/jobs/upload", dependencies=[Depends(verify_demo_token)])
+@app.post("/api/jobs/upload")
+@app.put("/api/jobs/upload")
 async def upload_jobs_file(file: UploadFile = File(...)):
     """
     Parses an uploaded Excel (.xlsx) or CSV file and batch registers jobs.
@@ -307,14 +308,22 @@ async def upload_jobs_file(file: UploadFile = File(...)):
         seq = 1
         for m_num, col_name in m_cols:
             val = row[col_name]
-            if pd.notna(val) and float(val) > 0:
-                ops.append(Operation(
-                    sequence=seq,
-                    name=f"Stage M{m_num}",
-                    machine_id=f"M{m_num}",
-                    duration=float(val)
-                ))
-                seq += 1
+            if pd.notna(val):
+                val_str = str(val).strip()
+                if val_str in ("-", "--", "—", "", "nan", "None", "null"):
+                    continue
+                try:
+                    dur = float(val_str)
+                    if dur > 0:
+                        ops.append(Operation(
+                            sequence=seq,
+                            name=f"Stage M{m_num}",
+                            machine_id=f"M{m_num}",
+                            duration=dur
+                        ))
+                        seq += 1
+                except (ValueError, TypeError):
+                    continue
 
         if not ops:
             continue

@@ -412,9 +412,20 @@ export default function App() {
       setFileUploading(true);
       setLoading(true);
       setErrorMessage(null);
-      const res = await axios.post(`${API_BASE}/jobs/upload`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' }
-      });
+      let res;
+      try {
+        res = await axios.post(`${API_BASE}/jobs/upload`, formData, {
+          headers: { 'Content-Type': 'multipart/form-data' }
+        });
+      } catch (err: any) {
+        if (err?.response?.status === 405) {
+          res = await axios.put(`${API_BASE}/jobs/upload`, formData, {
+            headers: { 'Content-Type': 'multipart/form-data' }
+          });
+        } else {
+          throw err;
+        }
+      }
       addToast(res.data?.message || 'Jobs uploaded successfully!');
       await runRecalculation();
       await fetchData(false);
@@ -799,36 +810,29 @@ export default function App() {
               <span style={{ fontSize: '10px', color: '#94a3b8', textTransform: 'uppercase', display: 'block' }}>Sim Clock</span>
               <div style={{ fontSize: '16px', fontWeight: 'bold', color: '#38bdf8' }}>{currentSim} hrs</div>
             </div>
-            <button 
-              onClick={() => advanceSim(5)} 
-              disabled={loading}
-              style={{ display: 'flex', alignItems: 'center', gap: '5px', backgroundColor: loading ? '#1e3a8a' : '#2563eb', border: 'none', color: '#fff', padding: '7px 12px', borderRadius: '6px', cursor: loading ? 'wait' : 'pointer', fontWeight: 600, fontSize: '12px' }}
-            >
-              <FastForward size={14} /> +5 hrs
-            </button>
-            <button 
-              onClick={() => advanceSim(15)} 
-              disabled={loading}
-              style={{ display: 'flex', alignItems: 'center', gap: '5px', backgroundColor: loading ? '#1e3a8a' : '#1d4ed8', border: 'none', color: '#fff', padding: '7px 12px', borderRadius: '6px', cursor: loading ? 'wait' : 'pointer', fontWeight: 600, fontSize: '12px' }}
-            >
-              <FastForward size={14} /> +15 hrs
-            </button>
-            <button 
-              onClick={() => advanceSim(30)} 
-              disabled={loading}
-              title="Fast forward simulation by 30 hours"
-              style={{ display: 'flex', alignItems: 'center', gap: '5px', backgroundColor: loading ? '#1e3a8a' : '#0284c7', border: 'none', color: '#fff', padding: '7px 12px', borderRadius: '6px', cursor: loading ? 'wait' : 'pointer', fontWeight: 600, fontSize: '12px' }}
-            >
-              <FastForward size={14} /> +30 hrs
-            </button>
-            <button 
-              onClick={() => advanceSim(60)} 
-              disabled={loading}
-              title="Fast forward simulation by 60 hours"
-              style={{ display: 'flex', alignItems: 'center', gap: '5px', backgroundColor: loading ? '#1e3a8a' : '#0369a1', border: 'none', color: '#fff', padding: '7px 12px', borderRadius: '6px', cursor: loading ? 'wait' : 'pointer', fontWeight: 600, fontSize: '12px' }}
-            >
-              <FastForward size={14} /> +60 hrs
-            </button>
+            {[1, 2, 3, 5, 15, 30, 60].map(hrs => (
+              <button 
+                key={hrs}
+                onClick={() => advanceSim(hrs)} 
+                disabled={loading}
+                title={`Fast forward simulation by ${hrs} hour${hrs > 1 ? 's' : ''}`}
+                style={{ 
+                  display: 'flex', 
+                  alignItems: 'center', 
+                  gap: '4px', 
+                  backgroundColor: loading ? '#1e3a8a' : (hrs <= 3 ? '#3b82f6' : hrs === 5 ? '#2563eb' : hrs === 15 ? '#1d4ed8' : hrs === 30 ? '#0284c7' : '#0369a1'), 
+                  border: 'none', 
+                  color: '#fff', 
+                  padding: '7px 10px', 
+                  borderRadius: '6px', 
+                  cursor: loading ? 'wait' : 'pointer', 
+                  fontWeight: 600, 
+                  fontSize: '12px' 
+                }}
+              >
+                <FastForward size={13} /> +{hrs}h
+              </button>
+            ))}
 
             {/* Auto Play Simulation */}
             <div style={{ display: 'flex', alignItems: 'center', backgroundColor: '#0f172a', borderRadius: '6px', border: '1px solid #334155', padding: '2px' }}>
